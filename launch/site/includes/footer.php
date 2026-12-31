@@ -12,5 +12,5 @@
 <nav class="mbar" aria-label="Quick contact"><a href="tel:<?= fact('TEL') ?>">Call</a><a href="<?= fact('WA') ?>">WhatsApp</a><a href="<?= url('enroll') ?>">Apply now</a></nav>
 <script src="<?= url('assets/site/lenis.min.js?v=5c9c67ad') ?>" defer></script>
 <script src="<?= url('assets/site/motion.min.js?v=4573ebed') ?>" defer></script>
-<script src="<?= url('assets/site/site.js?v=9921a325') ?>" defer></script>
+<script src="<?= url('assets/site/site.js?v=f3ee118a') ?>" defer></script>
 </body></html>

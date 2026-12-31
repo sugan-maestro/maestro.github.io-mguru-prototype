@@ -20,7 +20,7 @@
 <link rel="preload" href="<?= url('assets/site/fonts/poppins-latin-600-normal.woff2') ?>" as="font" type="font/woff2" crossorigin><?php if ($page['name'] === 'home'): ?>
 <link rel="preload" as="image" href="<?= url('assets/site/img/hero-assembly.webp?v=0fbb843f') ?>" imagesrcset="<?= url('assets/site/img/hero-assembly-800.webp?v=cff19144') ?> 800w, <?= url('assets/site/img/hero-assembly.webp?v=0fbb843f') ?> 1500w" imagesizes="(max-width:820px) 100vw, 61vw" fetchpriority="high">
 <?php endif ?>
-<link rel="stylesheet" href="<?= url('assets/site/style.css?v=488a6b49') ?>">
+<link rel="stylesheet" href="<?= url('assets/site/style.css?v=d6991d1b') ?>">
 <?php if ($page['course']): ?><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "Industrial IoT & Industry 4.0 Engineer", "description": "A 12-week, full-time, hands-on course for engineering and diploma graduates.", "provider": {"@type": "EducationalOrganization", "name": "M-Guru", "url": "https://mguru.org/", "telephone": "<?= fact('TEL') ?>", "email": "<?= fact('EMAIL') ?>", "address": {"@type": "PostalAddress", "streetAddress": "Site No 4, Maestro Building, SP Garden, Sathy Road, Kaapikadai", "addressLocality": "Coimbatore", "addressRegion": "Tamil Nadu", "postalCode": "641035", "addressCountry": "IN"}}, "offers": {"@type": "Offer", "price": "<?= fact('FEE_NUM') ?>", "priceCurrency": "INR", "category": "Paid"}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "Onsite", "startDate": "<?= fact('BATCH_ISO') ?>", "location": "Coimbatore", "courseWorkload": "PT480H"}}</script>
 <?php endif ?>
 <?php if (is_live() && setting('analytics')): ?>
