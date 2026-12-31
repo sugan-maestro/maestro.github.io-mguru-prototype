@@ -56,7 +56,7 @@ The old `header.php`, `footer.php`, `mail.php` and `iiot-syllabus.php` are not u
 | The top and bottom of every page | `site/includes/header.php` and `footer.php` |
 
 - If the date changes, change `BATCH_ISO`, `BATCH` and `BATCH_DAY` together. If the fee or discount changes, also change `FEE_NUM` and `FEE_MIN`.
-- The brochure PDF, its two pictures and the WhatsApp QR code do not change by themselves. Ask for new ones.
+- The brochure PDF, its four page pictures and the WhatsApp QR code do not change by themselves. Ask for new ones.
 
 ## How the forms work
 
