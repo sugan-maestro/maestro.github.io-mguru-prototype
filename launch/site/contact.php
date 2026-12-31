@@ -32,5 +32,5 @@ require __DIR__ . '/includes/header.php';
 <button class="btn btn-k2" type="submit"><span>Send question</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3.5l20 8.5-20 8.5 4.5-8.5z"/><path class="pf" d="M6.5 12H22L2 20.5z"/></svg></button>
 <p class="note">We use these details only to answer you. See our <a href="<?= url('privacy-policy') ?>">privacy policy</a>.</p>
 </form></div></section>
-<script src="<?= url('assets/site/send.js?v=6a2e292c') ?>" defer></script>
+<script src="<?= url('assets/site/send.js?v=002f1771') ?>" defer></script>
 <?php require __DIR__ . '/includes/footer.php';

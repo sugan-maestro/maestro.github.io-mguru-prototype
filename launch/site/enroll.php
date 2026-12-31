@@ -34,5 +34,5 @@ require __DIR__ . '/includes/header.php';
 <ol class="steps"><li><h3>We call you</h3><span>We answer your questions and book your test.</span></li><li><h3>You take a short written test</h3><span>It checks basic knowledge and reasoning.</span></li><li><h3>You meet us for an interview</h3><span>Your result decides your discount.</span></li><li><h3>You confirm your seat</h3><span>There are <?= fact('SEATS') ?> seats in the batch.</span></li></ol>
 <p>Would you rather talk first? Call <a href="tel:<?= fact('TEL') ?>"><?= fact('PHONE') ?></a> or <a href="<?= fact('WA') ?>">send a WhatsApp message</a>.</p></div>
 </div></section>
-<script src="<?= url('assets/site/send.js?v=6a2e292c') ?>" defer></script>
+<script src="<?= url('assets/site/send.js?v=002f1771') ?>" defer></script>
 <?php require __DIR__ . '/includes/footer.php';

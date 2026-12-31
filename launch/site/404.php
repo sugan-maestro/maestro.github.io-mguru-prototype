@@ -18,5 +18,5 @@ require __DIR__ . '/includes/header.php';
 <div class="hoop" hidden><canvas tabindex="0" role="img" aria-label="Basketball game. Use the arrow keys to aim and Enter to shoot."></canvas>
 <p class="hhelp">Or take a shot. Pull the ball down, aim along the dots and let go.</p>
 <div class="hbar"><p class="hleft">Shots left <b>5</b></p><p class="hsay" role="status">Make 3 of 5 to win.</p><p class="hmade">Made <b>0</b></p></div><button class="btn btn-o" type="button" hidden>Play again</button></div></div></section>
-<script src="<?= url('assets/site/miss.js?v=6cba76e8') ?>" defer></script>
+<script src="<?= url('assets/site/miss.js?v=92f1e0d6') ?>" defer></script>
 <?php require __DIR__ . '/includes/footer.php';
