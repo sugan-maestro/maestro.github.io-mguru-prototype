@@ -368,6 +368,35 @@
 
   // Class photos: slides travel along a shallow curve while each picture shifts inside its frame.
   // Add a photo by adding a list item; the count and the loop follow.
+  // Student videos: a silent preview on hover, then the card opens and plays with sound.
+  var cards = [].slice.call(document.querySelectorAll('.stuc')), clock = function (s) { s = Math.floor(s || 0); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
+  cards.forEach(function (c) {
+    var q = function (s) { return c.querySelector(s); }, v = q('video'), hit = q('.stuh'), bar = q('.stus'), tag = q('.stul'), name = q('strong').textContent, nap, tx = 0, ty = 0, lx = 0, ly = 0, raf = 0;
+    v.removeAttribute('controls'); v.tabIndex = -1;
+    var is = function (k) { return c.classList.contains(k); };
+    var play = function () { var p = v.play(); if (p) p.catch(function () { if (!is('open')) c.classList.remove('peek'); else sync(); }); };
+    var wake = function () { c.classList.remove('idle'); clearTimeout(nap); if (is('open') && !v.paused) nap = setTimeout(function () { if (!q('.stub').contains(document.activeElement) || !document.activeElement.matches(':focus-visible')) c.classList.add('idle'); }, 2600); };
+    var sync = function () { var p = v.paused; c.classList.toggle('paused', p); q('.stut').setAttribute('aria-label', p ? 'Play' : 'Pause'); hit.setAttribute('aria-label', (is('open') && !p ? 'Pause ' : 'Play ') + name + "'s video"); wake(); };
+    var paint = function () { var d = v.duration || 0, p = d ? v.currentTime / d * 100 : 0; if (is('open')) { bar.value = p; bar.style.setProperty('--p', p + '%'); bar.setAttribute('aria-valuetext', clock(v.currentTime) + ' of ' + clock(d)); q('.stux').textContent = clock(v.currentTime); } };
+    var widen = function () { cards.forEach(function (o) { o.classList.toggle('wide', o === c); }); }, busy = function () { return cards.some(function (o) { return o !== c && o.classList.contains('open') && !o.classList.contains('paused'); }); };
+    c.close = function () { c.classList.remove('open', 'peek', 'idle', 'paused'); v.pause(); if (v.readyState) v.currentTime = 0; sync(); c.classList.remove('paused'); };
+    var open = function () { cards.forEach(function (o) { if (o !== c) o.close(); }); if (v.readyState) v.currentTime = 0; v.muted = false; q('.stum').setAttribute('aria-pressed', 'false'); c.classList.remove('peek', 'mute'); c.classList.add('open'); widen(); play(); sync(); };
+    var toggle = function () { if (!is('open')) open(); else if (v.paused) play(); else v.pause(); };
+    hit.addEventListener('click', toggle); q('.stut').addEventListener('click', toggle);
+    q('.stum').addEventListener('click', function () { v.muted = !v.muted; c.classList.toggle('mute', v.muted); this.setAttribute('aria-pressed', v.muted); });
+    bar.addEventListener('input', function () { if (v.duration) v.currentTime = bar.value / 100 * v.duration; paint(); wake(); });
+    v.addEventListener('timeupdate', paint);
+    ['play', 'pause'].forEach(function (n) { v.addEventListener(n, function () { if (is('open')) sync(); }); });
+    v.addEventListener('ended', function () { if (is('open')) c.close(); else v.currentTime = 0; });
+    c.addEventListener('pointermove', wake); c.addEventListener('focusin', function (e) { wake(); if (e.target.matches(':focus-visible') && !busy()) widen(); });
+    if (!still && matchMedia('(hover:hover)').matches) {
+      var follow = function () { lx += (tx - lx) * 0.18; ly += (ty - ly) * 0.18; tag.style.transform = 'translate3d(' + lx.toFixed(1) + 'px,' + ly.toFixed(1) + 'px,0)'; raf = is('peek') ? requestAnimationFrame(follow) : 0; };
+      var aim = function (e) { var r = c.getBoundingClientRect(), w = tag.offsetWidth; tx = Math.max(10, Math.min(r.width - w - 10, e.clientX - r.left - w / 2)); ty = Math.max(10, Math.min(r.height - 140, e.clientY - r.top - 56)); };
+      c.addEventListener('pointerenter', function (e) { if (is('open') || e.pointerType === 'touch' || busy()) return; widen(); cards.forEach(function (o) { if (o !== c && o.classList.contains('open')) o.close(); }); aim(e); lx = tx; ly = ty; v.muted = true; c.classList.add('peek'); play(); if (!raf) follow(); });
+      c.addEventListener('pointermove', aim);
+      c.addEventListener('pointerleave', function () { if (!is('open')) { c.classList.remove('peek'); v.pause(); } });
+    }
+  });
   var ph = document.querySelector('.ph');
   if (ph) {
     var ul = ph.querySelector('ul'), real = ul.children.length, sl, cur = 0, want = 0, mv = null, sx = null, from = 0, far = 0, last = 0, speed = 0;
