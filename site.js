@@ -332,4 +332,42 @@
     addEventListener('pointercancel', function () { if (x0 !== null) { x0 = null; go(at); } });
     go(0);
   }
+
+  // Class photos: slides travel along a shallow curve while each picture shifts inside its frame.
+  // Add a photo by adding a list item; the count and the loop follow.
+  var ph = document.querySelector('.ph');
+  if (ph) {
+    var ul = ph.querySelector('ul'), real = ul.children.length, sl, cur = 0, want = 0, mv = null, sx = null, from = 0, far = 0, last = 0, speed = 0;
+    while (ul.children.length < 6) [].slice.call(ul.children, 0, real).forEach(function (l) { var k = l.cloneNode(true); k.setAttribute('aria-hidden', 'true'); ul.append(k); });
+    sl = [].slice.call(ul.children); ph.classList.add('on');
+    var place = function (v) {
+      cur = v; var n = sl.length, w = sl[0].offsetWidth, gap = innerWidth < 700 ? 14 : 28;
+      sl.forEach(function (l, i) {
+        var d = ((i - v + n / 2) % n + n) % n - n / 2, a = Math.min(1.6, Math.abs(d));
+        l.style.transform = 'translate3d(' + (d * (w + gap)).toFixed(1) + 'px,' + (a * a * w * 0.045).toFixed(1) + 'px,0) rotate(' + (Math.max(-1.6, Math.min(1.6, d)) * 3).toFixed(2) + 'deg)';
+        l.style.visibility = Math.abs(d) > n / 2 - 0.6 ? 'hidden' : '';
+        l.firstElementChild.style.transform = 'translate3d(' + (still ? 0 : Math.max(-1, Math.min(1, d)) * -5.5).toFixed(2) + '%,0,0)';
+      });
+    };
+    var show = function (n) {
+      want = n; var no = (n % real + real) % real, at = (n % sl.length + sl.length) % sl.length;
+      sl.forEach(function (l, i) { l.classList.toggle('at', i === at); });
+      document.querySelector('.phb .fno').textContent = 'Photo ' + (no + 1) + ' of ' + real;
+      if (mv) mv.stop();
+      if (still || !M) place(n); else mv = M.animate(cur, n, { type: 'spring', stiffness: 90, damping: 20, onUpdate: place });
+    };
+    document.querySelectorAll('.phb button').forEach(function (b) { b.addEventListener('click', function () { show(want + +b.dataset.p); }); });
+    ph.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') show(want + 1); else if (e.key === 'ArrowLeft') show(want - 1); else return; e.preventDefault(); });
+    ph.addEventListener('pointerdown', function (e) { if (e.button) return; sx = last = e.clientX; from = cur; far = speed = 0; if (mv) mv.stop(); });
+    addEventListener('pointermove', function (e) { if (sx === null) return; far = e.clientX - sx; speed = speed * 0.6 + (e.clientX - last) * 0.4; last = e.clientX; if (Math.abs(far) > 5) place(from - far / sl[0].offsetWidth); });
+    addEventListener('pointerup', function (e) {
+      if (sx === null) return; sx = null;
+      if (Math.abs(far) > 5) { var t = Math.round(cur - speed / 30); show(Math.max(Math.round(from) - 1, Math.min(Math.round(from) + 1, t))); return; }
+      var r = ph.getBoundingClientRect(), half = sl[0].offsetWidth / 2, x = e.clientX - r.left - r.width / 2;
+      show(x > half ? want + 1 : x < -half ? want - 1 : want);
+    });
+    addEventListener('pointercancel', function () { if (sx !== null) { sx = null; show(want); } });
+    addEventListener('resize', function () { place(cur); });
+    show(0); place(0);
+  }
 })();
