@@ -7,7 +7,7 @@ Everything to upload is in `site/`. There are no passwords in it.
 
 1. **Privacy and Terms:** get the wording approved, then set `legal_approved` to `true` in `site/includes/settings.php`. Until then both pages say "draft wording".
 2. **Email address:** confirm that applications should go to `info@mguru.org`. To change it, edit `mail_to` in the same file.
-3. **Meta Pixel:** the current site runs one on every page. It is left out here because the privacy wording does not mention it. If you still run Meta ads, decide this before launch.
+3. **Meta Pixel:** the current site runs one on every page. It is left out here because the privacy wording does not mention it. If you still run Meta ads, decide this before launch. The security rule in `site/includes/site.php` also has to allow it.
 
 ## Upload to a test address first
 
@@ -52,5 +52,12 @@ The old `header.php`, `footer.php`, `mail.php` and `iiot-syllabus.php` are not u
 - The server checks every field again, then emails the details. Nothing is saved on the server. If the email fails, the visitor is told and asked to call.
 - Spam protection: a hidden box, a check that the form came from this website, and at most 20 forms an hour from one internet connection.
 - They work without JavaScript.
+
+## Security
+
+- Pages may only run our own scripts, Google Analytics and Cloudflare's visit counter. To add a chat widget, map or video from another company, add its address to the rule in `site/includes/site.php`.
+- The email password stays only in `mail-config.php` on the server. Never put that file on GitHub.
+- The shared parts, mail settings, mail library and hidden files cannot be opened from a browser.
+- Error details go to the server log, never onto a page.
 
 Needs PHP 7.4 or newer, and Apache with `mod_rewrite`, which the current site already uses.
