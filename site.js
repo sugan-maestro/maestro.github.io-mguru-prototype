@@ -132,7 +132,7 @@
     document.querySelectorAll('.bandc').forEach(function (b) {
       M.scroll(M.animate(b, { scale: [0.92, 1] }, { ease: 'linear' }), { target: b, offset: ['start end', 'end 0.92'] });
     });
-    var hw = document.querySelector('.hero .wrap'), ho = document.querySelector('.hero');
+    var hw = document.querySelector('.hero .ht') || document.querySelector('.hero .wrap'), ho = document.querySelector('.hero');
     if (hw && matchMedia('(min-width:1000px)').matches) M.scroll(M.animate(hw, { y: [0, 70] }, { ease: 'linear' }), { target: ho, offset: ['start start', 'end start'] });
   }
   // The 12 weeks: the stage in the middle of the screen is marked, and the large number rolls to match.
@@ -175,12 +175,22 @@
       M.scroll(function (p) { w.forEach(function (e, i) { e.classList.toggle('lt', i < p * w.length); }); }, { target: t, offset: ['start 0.85', 'end 0.5'] });
     });
   }
-  // The six signal panels rise into place with the scroll, each column a little behind the last.
-  if (M && !still && matchMedia('(min-width:700px)').matches) document.querySelectorAll('.flow li').forEach(function (li, i) {
-    var c = i % (innerWidth > 1160 ? 3 : 2);
-    M.scroll(M.animate(li, { y: [70 + c * 45, 0], opacity: [0.15, 1] }, { ease: 'linear' }), { target: li.parentNode, offset: [(i < 3 ? '0' : '0.4') + ' 1', (i < 3 ? '0.1' : '0.5') + ' 0.62'] });
-  });
-  var parts = document.querySelectorAll('.flow li,.wbar,.scale .track,.ai12,.day');
+  // The signal flow chart runs in order: each box plays, then its arrow draws to the next.
+  var flow = [].slice.call(document.querySelectorAll('.flow li'));
+  if (still || !('IntersectionObserver' in window)) flow.forEach(function (li) { li.classList.add('on'); });
+  else if (flow.length) {
+    var seen = 0, run = 0, busyFlow = false;
+    var step = function () {
+      if (run >= seen) { busyFlow = false; return; }
+      busyFlow = true; var li = flow[run++]; li.classList.add('on'); li.querySelectorAll('.oee strong').forEach(count); setTimeout(step, 850);
+    };
+    var fo = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { seen = Math.max(seen, flow.indexOf(e.target) + 1); fo.unobserve(e.target); } });
+      if (!busyFlow) step();
+    }, { rootMargin: '0px 0px -18% 0px' });
+    flow.forEach(function (li) { fo.observe(li); });
+  }
+  var parts = document.querySelectorAll('.wbar,.scale .track,.ai12,.day');
   if (still || !('IntersectionObserver' in window)) parts.forEach(function (el) { el.classList.add('on'); });
   else {
     var io = new IntersectionObserver(function (es) {
@@ -194,40 +204,19 @@
     parts.forEach(function (el) { io.observe(el); });
   }
 
-  // Job cards turn like a trivision billboard: thin strips rotate in a wave from the side you enter.
-  document.querySelectorAll('.pz').forEach(function (c) {
-    var N = 7, busy = 0, strips = null, over = false;
-    var btn = document.createElement('button'); btn.className = 'pbtn'; btn.setAttribute('aria-pressed', 'false');
-    btn.innerHTML = '<span class="vh">Show what you build for ' + c.querySelector('h3').textContent + '</span>'; c.append(btn);
-    function build() {
-      strips = document.createElement('div'); strips.className = 'ps'; strips.setAttribute('aria-hidden', 'true');
-      var w = c.clientWidth, h = c.clientHeight;
-      for (var i = 0; i < N; i++) {
-        var s = document.createElement('div'); s.className = 'pr'; s.style.left = i * w / N + 'px'; s.style.width = w / N + 0.6 + 'px';
-        ['.pf', '.pb'].forEach(function (q) {
-          var f = document.createElement('div'), k = c.querySelector(q).cloneNode(true); f.className = 'pa'; k.style.cssText = 'width:' + w + 'px;height:' + h + 'px;left:' + -i * w / N + 'px'; f.append(k); s.append(f);
-        });
-        strips.append(s);
-      }
-      c.append(strips);
-    }
-    function spin(s, v) { s.deg = v; s.style.transform = 'rotateY(' + v.toFixed(2) + 'deg)'; }
-    function turn(on, fromRight) {
-      if (over === on) return; over = on; btn.setAttribute('aria-pressed', on);
-      if (still || !M) { c.classList.toggle('back', on); return; }
-      if (!strips) { build(); [].forEach.call(strips.children, function (s) { spin(s, on ? 0 : 180); }); }
-      var id = ++busy; c.classList.add('turning');
-      Promise.all([].map.call(strips.children, function (s, i) {
-        if (s.run) s.run.stop();
-        return new Promise(function (done) {
-          s.run = M.animate(s.deg, on ? 180 : 0, { type: 'spring', stiffness: 110, damping: 17, delay: (fromRight ? N - 1 - i : i) * 0.05, onUpdate: function (v) { spin(s, v); }, onComplete: done });
-        });
-      })).then(function () { if (id !== busy) return; c.classList.toggle('back', on); c.classList.remove('turning'); strips.remove(); strips = null; });
-    }
-    function side(e) { var r = c.getBoundingClientRect(); return e.clientX > r.left + r.width / 2; }
-    c.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') turn(true, side(e)); });
-    c.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') turn(false, side(e)); });
-    btn.addEventListener('click', function (e) { if (e.detail && matchMedia('(hover:hover)').matches) return; turn(!over, false); });
+  // Jobs: choosing one opens its details beside the list (large screens) or under it (small ones).
+  document.querySelectorAll('.jx').forEach(function (x) {
+    var li = [].slice.call(x.children), side = matchMedia('(min-width:901px)'), hl = document.createElement('li');
+    hl.className = 'jh'; hl.setAttribute('aria-hidden', 'true'); hl.setAttribute('role', 'presentation');
+    var place = function () { var o = x.querySelector('.on'); if (!o) return; hl.style.transform = 'translateY(' + o.offsetTop + 'px)'; hl.style.height = o.offsetHeight + 'px'; };
+    var open = function (o) { li.forEach(function (l) { var y = l === o; l.classList.toggle('on', y); l.querySelector('button').setAttribute('aria-expanded', y); }); place(); };
+    li.forEach(function (l) {
+      var b = l.querySelector('button');
+      b.addEventListener('click', function () { open(!side.matches && l.classList.contains('on') ? null : l); });
+      b.addEventListener('pointerenter', function (e) { if (side.matches && e.pointerType === 'mouse') open(l); });
+    });
+    side.addEventListener('change', function () { if (!x.querySelector('.on')) open(li[0]); place(); });
+    x.append(hl); place(); addEventListener('resize', place); if (document.fonts) document.fonts.ready.then(place);
   });
 
   // Typed line in the hero: runs through the list once, then rests on the last one.
@@ -285,15 +274,14 @@
     new IntersectionObserver(function (es) { seen = es[0].isIntersecting; if (seen && !id) id = requestAnimationFrame(loop); }).observe(sky);
   })();
 
-  // Hero photos: cross-fade with a slow drift. Stops off screen and with the pause button.
+  // Hero photos: cross-fade with a slow drift. Stops off screen.
   var hp = document.querySelector('.hpic');
   if (hp && !still) addEventListener('load', function () {
-    var im = [].slice.call(hp.children), at = 0, held = false, out = false, b = document.querySelector('.hpp');
-    im.forEach(function (g) { if (g.dataset.src) g.src = g.dataset.src; }); b.hidden = false; hp.classList.add('go');
-    b.addEventListener('click', function () { held = !held; hp.classList.toggle('held', held); b.classList.toggle('held', held); b.setAttribute('aria-label', held ? 'Play the photos' : 'Pause the photos'); });
+    var im = [].slice.call(hp.children), at = 0, out = false;
+    im.forEach(function (g) { if (g.dataset.src) g.src = g.dataset.src; }); hp.classList.add('go');
     new IntersectionObserver(function (es) { out = !es[0].isIntersecting; }).observe(hp);
     setInterval(function () {
-      var n = (at + 1) % im.length; if (held || out || document.hidden || !im[n].naturalWidth) return;
+      var n = (at + 1) % im.length; if (out || document.hidden || !im[n].naturalWidth) return;
       im[at].classList.remove('in'); at = n; im[at].classList.add('in');
     }, 6000);
   });
