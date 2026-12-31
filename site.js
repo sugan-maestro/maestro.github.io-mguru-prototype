@@ -250,6 +250,17 @@
       b.addEventListener('pointerenter', function (e) { if (side.matches && e.pointerType === 'mouse') open(l); });
     });
     side.addEventListener('change', function () { if (!x.querySelector('.on')) open(li[0]); place(); });
+    // Until someone chooses a job, the list moves on by itself while it is on screen.
+    if (!still && 'IntersectionObserver' in window) {
+      var at = 0, timer = null, stop = function () { clearInterval(timer); timer = 'off'; x.classList.remove('auto'); };
+      var tick = function () { hl.classList.remove('run'); void hl.offsetWidth; hl.classList.add('run'); };
+      new IntersectionObserver(function (es) {
+        var seen = es[0].isIntersecting; x.classList.toggle('live', seen);
+        if (timer === 'off') return; clearInterval(timer); timer = null; x.classList.toggle('auto', seen && side.matches);
+        if (seen && side.matches) { tick(); timer = setInterval(function () { if (document.hidden) return; at = (at + 1) % li.length; open(li[at]); tick(); }, 6500); }
+      }, { threshold: 0.35 }).observe(x);
+      ['pointerover', 'pointerdown', 'focusin'].forEach(function (n) { x.addEventListener(n, stop); });
+    }
     x.append(hl); place(); addEventListener('resize', place); if (document.fonts) document.fonts.ready.then(place);
   });
 
