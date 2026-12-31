@@ -224,9 +224,6 @@
       });
     }, { rootMargin: '0px 0px -22% 0px' });
     parts.forEach(function (el) { io.observe(el); });
-    // Pause the hero lines when they are off screen.
-    var hero = document.querySelector('.hero');
-    if (hero) new IntersectionObserver(function (es) { hero.classList.toggle('off', !es[0].isIntersecting); }).observe(hero);
   }
 
   // Job cards turn like a trivision billboard: thin strips rotate in a wave from the side you enter.
@@ -278,36 +275,71 @@
     })();
   }
 
-  // Hero ribbons: fine lines that drift and lean towards the pointer.
-  var rib = document.querySelector('.rib'), rc = rib && rib.getContext('2d');
-  if (rc) {
-    var box = rib.parentNode, W, H, mx = -1, my = 0, px = 0, py = 0, pull = 0, seen = true, run = 0;
-    var fit = function () { var d = Math.min(devicePixelRatio || 1, 2); W = box.clientWidth; H = box.clientHeight; rib.width = W * d; rib.height = H * d; rc.setTransform(d, 0, 0, d, 0, 0); };
-    var draw = function (t) {
-      rc.clearRect(0, 0, W, H);
-      var n = W < 700 ? 22 : 40, g = rc.createLinearGradient(0, 0, W, 0);
-      g.addColorStop(0, 'rgba(69,105,158,0)'); g.addColorStop(0.35, 'rgba(69,105,158,.30)'); g.addColorStop(0.75, 'rgba(110,92,170,.34)'); g.addColorStop(1, 'rgba(110,92,170,.12)');
-      rc.strokeStyle = g; rc.lineWidth = 1;
-      px += (mx - px) * 0.06; py += (my - py) * 0.06;
-      for (var i = 0; i < n; i++) {
-        var k = i / (n - 1); rc.beginPath();
-        for (var x = 0; x <= W + 16; x += 16) {
-          var u = x / W, tw = Math.sin(u * 3.1 + t * 0.00022 + 0.8), y = H * (0.8 - 0.34 * u) + Math.sin(u * 5.2 + t * 0.00035 + k * 1.5) * H * 0.11 + (k - 0.5) * H * 0.46 * tw;
-          if (pull > 0.01) { var dx = x - px, dy = y - py; y -= dy * 0.42 * pull * Math.exp(-(dx * dx + dy * dy) / 36000); }
-          if (x) rc.lineTo(x, y); else rc.moveTo(x, y);
-        }
-        rc.stroke();
-      }
+  // Hero aurora: soft bands of light that drift and part around the pointer. Drawn small and scaled up, so it is cheap.
+  // Without WebGL the CSS gradient on .hero shows instead.
+  var sky = document.querySelector('.hero');
+  if (sky) (function () {
+    var cv = document.createElement('canvas'), gl = cv.getContext('webgl', { antialias: false, powerPreference: 'low-power' }); if (!gl) return;
+    cv.className = 'au'; cv.setAttribute('aria-hidden', 'true');
+    var vs = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+    var fs = 'precision highp float;uniform vec2 r,m;uniform float t,o;' +
+      'float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}' +
+      'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}' +
+      // one curtain: a wavy lower edge with light fading upwards, uneven along its length
+      'float c(vec2 p,float y,float k,float s){float e=y+.30*(n(vec2(p.x*.9+k,t*s))-.5)+.12*(n(vec2(p.x*2.1-k,t*s*1.6))-.5);float d=p.y-e;' +
+      'float v=d>0.?exp(-d*2.7):exp(d*9.);return v*(.45+.55*n(vec2(p.x*2.6+k*3.+d*.5,t*s*2.2)));}' +
+      'void main(){vec2 u=gl_FragCoord.xy/r;vec2 p=vec2(u.x*min(r.x/r.y,2.4),u.y),q=vec2(m.x*min(r.x/r.y,2.4),m.y),d=p-q;' +
+      'p-=d*o*.45*exp(-dot(d,d)*7.);p.y+=p.x*.10-.1;' +
+      'float a=c(p,.12,1.7,.10),b=c(p,.40,5.3,.075),g=c(p,.66,9.1,.06);' +
+      'vec3 k=mix(vec3(.945,.961,.984),vec3(.914,.941,.973),u.y);' +
+      'k=mix(k,vec3(.690,.788,.918),a*.78);k=mix(k,vec3(.824,.792,.933),b*.62);k=mix(k,vec3(.730,.824,.933),g*.62);' +
+      'k+=(h(gl_FragCoord.xy)-.5)/200.;gl_FragColor=vec4(k,1.);}';
+    var pr = gl.createProgram();
+    [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (x) { var k = gl.createShader(x[0]); gl.shaderSource(k, x[1]); gl.compileShader(k); gl.attachShader(pr, k); });
+    gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'a'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'a'), 2, gl.FLOAT, false, 0, 0);
+    var U = {}; ['r', 'm', 't', 'o'].forEach(function (x) { U[x] = gl.getUniformLocation(pr, x); });
+    sky.prepend(cv);
+    var tx = 0.5, ty2 = 0.5, x = 0.5, y = 0.5, on = 0, to = 0, id = 0, seen = false, prev = 0;
+    var size = function () { cv.width = Math.max(1, sky.clientWidth / 2 | 0); cv.height = Math.max(1, sky.clientHeight / 2 | 0); gl.viewport(0, 0, cv.width, cv.height); };
+    var paint = function (now) {
+      x += (tx - x) * 0.05; y += (ty2 - y) * 0.05; on += (to - on) * 0.04;
+      gl.uniform2f(U.r, cv.width, cv.height); gl.uniform2f(U.m, x, y); gl.uniform1f(U.t, 20 + now / 1000); gl.uniform1f(U.o, on); gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
-    var loop = function (t) { pull += ((mx >= 0 ? 1 : 0) - pull) * 0.05; draw(t); run = seen ? requestAnimationFrame(loop) : 0; };
-    fit(); addEventListener('resize', function () { fit(); if (still) draw(4000); });
-    if (still) draw(4000);
-    else {
-      box.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; var r = box.getBoundingClientRect(); if (mx < 0) { px = e.clientX - r.left; py = e.clientY - r.top; } mx = e.clientX - r.left; my = e.clientY - r.top; });
-      box.addEventListener('pointerleave', function () { mx = -1; my = py; });
-      new IntersectionObserver(function (es) { seen = es[0].isIntersecting; if (seen && !run) run = requestAnimationFrame(loop); }).observe(box);
-    }
-  }
+    var loop = function (now) { if (now - prev > 30) { prev = now; paint(now); } id = seen ? requestAnimationFrame(loop) : 0; };
+    size(); paint(0);
+    new ResizeObserver(function () { size(); paint(still ? 0 : performance.now()); }).observe(sky);
+    cv.addEventListener('webglcontextlost', function () { seen = false; cv.remove(); });
+    if (still) return;
+    sky.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; var b = sky.getBoundingClientRect(); tx = (e.clientX - b.left) / b.width; ty2 = 1 - (e.clientY - b.top) / b.height; if (!to && on < 0.02) { x = tx; y = ty2; } to = 1; });
+    sky.addEventListener('pointerleave', function () { to = 0; });
+    new IntersectionObserver(function (es) { seen = es[0].isIntersecting; if (seen && !id) id = requestAnimationFrame(loop); }).observe(sky);
+  })();
+
+  // Hero photos: cross-fade with a slow drift. Stops off screen and with the pause button.
+  var hp = document.querySelector('.hpic');
+  if (hp && !still) addEventListener('load', function () {
+    var im = [].slice.call(hp.children), at = 0, held = false, out = false, b = document.querySelector('.hpp');
+    im.forEach(function (g) { if (g.dataset.src) g.src = g.dataset.src; }); b.hidden = false; hp.classList.add('go');
+    b.addEventListener('click', function () { held = !held; hp.classList.toggle('held', held); b.classList.toggle('held', held); b.setAttribute('aria-label', held ? 'Play the photos' : 'Pause the photos'); });
+    new IntersectionObserver(function (es) { out = !es[0].isIntersecting; }).observe(hp);
+    setInterval(function () {
+      var n = (at + 1) % im.length; if (held || out || document.hidden || !im[n].naturalWidth) return;
+      im[at].classList.remove('in'); at = n; im[at].classList.add('in');
+    }, 6000);
+  });
+
+  // Hero figures: each digit rolls into place like an odometer.
+  if (!still) document.querySelectorAll('.odo b').forEach(function (b, k) {
+    var v = b.textContent.trim(), w = document.createElement('span'); w.setAttribute('aria-hidden', 'true'); w.className = 'reel';
+    var fit = document.createElement('span'); fit.style.cssText = 'position:absolute;visibility:hidden'; b.append(fit);
+    v.split('').forEach(function (d, i) {
+      var c = document.createElement('i'); c.innerHTML = '<s>' + '0123456789'.split('').join('</s><s>') + '</s>'; c.style.transitionDelay = 0.5 + k * 0.09 + i * 0.08 + 's'; fit.textContent = d; c.style.width = fit.getBoundingClientRect().width + 'px'; w.append(c);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { c.style.transform = 'translateY(' + -d * 10 + '%)'; }); });
+    });
+    b.innerHTML = '<span class="vh">' + v + '</span>'; b.append(w);
+  });
 
   // Brochure reader: turn the sheet by button, click, drag, swipe or arrow keys.
   var flip = document.querySelector('.flip');
