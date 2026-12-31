@@ -1,6 +1,6 @@
 <?php
 // The course facts. Change one here and it changes on every page.
-// The brochure PDF, its two pictures and the WhatsApp QR code do not change by themselves: ask for new ones.
+// The brochure PDF, its pictures and the WhatsApp QR code do not change by themselves: ask for new ones.
 return [
     'BATCH_ISO' => '2027-01-18',
     'BATCH' => '18 January 2027',
