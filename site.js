@@ -181,7 +181,7 @@
   else if (flow.length) {
     var seen = 0, run = 0, busyFlow = false;
     var step = function () {
-      if (run >= seen) { busyFlow = false; return; }
+      if (run >= seen) { busyFlow = false; if (run === flow.length) setTimeout(live, 1200); return; }
       busyFlow = true; var li = flow[run++]; li.classList.add('on'); li.querySelectorAll('.oee strong').forEach(count); setTimeout(step, 850);
     };
     var fo = new IntersectionObserver(function (es) {
@@ -189,6 +189,37 @@
       if (!busyFlow) step();
     }, { rootMargin: '0px 0px -18% 0px' });
     flow.forEach(function (li) { fo.observe(li); });
+    // Then one part after another travels the chart: the same count reaches every box in turn.
+    var chart = document.querySelector('.flow'), N = 182, inView = false, all = function (li, q, v) { li.querySelectorAll(q).forEach(function (e) { e.textContent = v; }); };
+    new IntersectionObserver(function (es) { inView = es[0].isIntersecting; }).observe(chart);
+    var hex = function (v) { return ('0' + v.toString(16).toUpperCase()).slice(-2); };
+    var crc = function (f) { var r = 0xFFFF; f.forEach(function (x) { r ^= x; for (var i = 0; i < 8; i++) r = r & 1 ? (r >> 1) ^ 0xA001 : r >> 1; }); return hex(r & 255) + ' ' + hex(r >> 8); };
+    var pct = function (v) { return (v * 100).toFixed(1) + '%'; };
+    var hit = function (el, k) { el.classList.remove(k); void el.offsetWidth; el.classList.add(k); };
+    var put = [null,
+      function (li, n) { all(li, '.nv', n); },
+      function (li, n) { all(li, '.nh', hex(n >> 8) + ' ' + hex(n & 255)); all(li, '.nc', crc([1, 3, 2, n >> 8, n & 255])); all(li, '.nv', n); },
+      function (li, n) { all(li, '.nv', n); },
+      function (li, n) {
+        var r = li.querySelector('.rows'), s = r.lastElementChild, t = 10 * 3600 + 42 * 60 + 8 + (n - 182) * 36, z = function (v) { return ('0' + v).slice(-2); };
+        s.innerHTML = z(Math.floor(t / 3600)) + ':' + z(Math.floor(t / 60) % 60) + ':' + z(t % 60) + '  press01  <b>' + n + '</b>    good';
+        r.prepend(s); hit(r, 'new');
+      },
+      function (li, n) {
+        var a = 108 / 120, p = n * 0.5 / 108, q = (n - 4) / n, v = [a * p * q, a, p, q];
+        li.querySelectorAll('.oee>div').forEach(function (d, i) { d.querySelector('strong').textContent = pct(v[i]); d.style.setProperty('--v', v[i].toFixed(3)); });
+      }];
+    var part = function () {
+      if (!inView || document.hidden) return;
+      N = N >= 205 ? 182 : N + 1; var n = N;
+      flow.forEach(function (li, k) {
+        setTimeout(function () {
+          if (put[k]) put[k](li, n); hit(li, 'hit');
+          var ar = li.querySelector('.ar'); if (ar) setTimeout(function () { hit(ar, 'go'); }, 350);
+        }, k * 750);
+      });
+    };
+    var live = function () { part(); setInterval(part, 5400); };
   }
   var parts = document.querySelectorAll('.wbar,.scale .track,.ai12,.day');
   if (still || !('IntersectionObserver' in window)) parts.forEach(function (el) { el.classList.add('on'); });
@@ -203,6 +234,9 @@
     }, { rootMargin: '0px 0px -22% 0px' });
     parts.forEach(function (el) { io.observe(el); });
   }
+
+  // The lab bench and the data path only move while they are on screen.
+  if (!still && 'IntersectionObserver' in window) document.querySelectorAll('.why').forEach(function (w) { new IntersectionObserver(function (es) { w.classList.toggle('live', es[0].isIntersecting); }).observe(w); });
 
   // Jobs: choosing one opens its details beside the list (large screens) or under it (small ones).
   document.querySelectorAll('.jx').forEach(function (x) {
