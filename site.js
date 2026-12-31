@@ -85,12 +85,102 @@
     // Point at a step in the signal chain to play it again.
     if (matchMedia('(hover:hover)').matches) document.querySelectorAll('.sig li').forEach(function (li) {
       li.querySelector('.art').addEventListener('mouseenter', function () {
-        if (!li.classList.contains('on')) return;
+        if (!li.classList.contains('on') || li.closest('.pin')) return;
         li.classList.remove('on'); void li.offsetWidth; li.classList.add('on');
       });
     });
   }
-  var parts = document.querySelectorAll('.sig li,.wbar,.scale .track,.ai12,.day');
+  // ---- Scroll motion, with the Motion library (motion.dev) ----
+  var M = window.Motion, heads = document.querySelectorAll('.hero h1,.apply h1,.shead h2,.bandc h2');
+  // Headlines rise line by line from behind a mask. The original text goes back when it ends.
+  function rise(h, delay) {
+    var html = h.innerHTML, inner = [], walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT), nodes = [];
+    while (walk.nextNode()) nodes.push(walk.currentNode);
+    nodes.forEach(function (t) {
+      var f = document.createDocumentFragment();
+      t.data.split(/([ \n]+)/).forEach(function (w) {
+        if (!w.trim()) { f.append(w); return; }
+        var o = document.createElement('span'), i = document.createElement('span');
+        o.className = 'mw'; i.textContent = w; o.append(i); f.append(o); inner.push(i);
+      });
+      t.replaceWith(f);
+    });
+    var tops = [];
+    var runs = inner.map(function (i) {
+      var y = i.parentNode.offsetTop, n = tops.findIndex(function (v) { return Math.abs(v - y) < 12; });
+      if (n < 0) n = tops.push(y) - 1;
+      return M.animate(i, { y: ['115%', '0%'] }, { type: 'spring', stiffness: 120, damping: 22, delay: delay + n * 0.09 });
+    });
+    h.classList.add('rv');
+    Promise.all(runs.map(function (r) { return r.finished; })).then(function () { h.innerHTML = html; });
+  }
+  if (still || !M) heads.forEach(function (h) { h.classList.add('rv'); });
+  else {
+    heads.forEach(function (h) {
+      if (h.tagName === 'H1') rise(h, 0.05);
+      else M.inView(h, function () { rise(h, 0); }, { margin: '0px 0px -12% 0px' });
+    });
+    // Dark panels open to full width, and the closing panel grows, as you reach them.
+    document.querySelectorAll('.dark').forEach(function (d) {
+      M.scroll(M.animate(d, { clipPath: ['inset(0% 5% 0% 5% round 32px)', 'inset(0% 0% 0% 0% round 0px)'] }, { ease: 'linear' }), { target: d, offset: ['start end', 'start 0.3'] });
+    });
+    document.querySelectorAll('.bandc').forEach(function (b) {
+      M.scroll(M.animate(b, { scale: [0.92, 1] }, { ease: 'linear' }), { target: b, offset: ['start end', 'end 0.92'] });
+    });
+    var hw = document.querySelector('.hero .wrap'), ho = document.querySelector('.hero');
+    if (hw && matchMedia('(min-width:1000px)').matches) M.scroll(M.animate(hw, { y: [0, 70] }, { ease: 'linear' }), { target: ho, offset: ['start start', 'end start'] });
+  }
+  // Week panels: the one you point at or tab to opens, the others make room.
+  var xs = [].slice.call(document.querySelectorAll('.xpc'));
+  xs.forEach(function (x) {
+    function open() { xs.forEach(function (o) { o.classList.toggle('open', o === x); }); }
+    x.addEventListener('pointerenter', open); x.addEventListener('focusin', open);
+  });
+  if (M && !still) {
+    // A line runs down the joining steps as you read them.
+    document.querySelectorAll('.rail').forEach(function (r) {
+      var li = [].slice.call(r.children);
+      r.classList.add('go');
+      M.scroll(function (p) {
+        r.style.setProperty('--p', p.toFixed(3));
+        li.forEach(function (x, i) { x.classList.toggle('hit', p >= i / (li.length - 1) - 0.01); });
+      }, { target: r, offset: ['start 0.75', 'end 0.65'] });
+    });
+    // Words light up one after another.
+    document.querySelectorAll('.lit').forEach(function (t) {
+      var w = [];
+      t.querySelectorAll('p').forEach(function (p) {
+        var parts = p.textContent.split(' '); p.textContent = '';
+        parts.forEach(function (v, i) { var e = document.createElement('span'); e.textContent = v; p.append(i ? ' ' : '', e); w.push(e); });
+      });
+      M.scroll(function (p) { w.forEach(function (e, i) { e.classList.toggle('lt', i < p * w.length); }); }, { target: t, offset: ['start 0.85', 'end 0.5'] });
+    });
+  }
+  // The signal section holds still on large screens and each step takes over the big panel.
+  var ss = document.querySelector('.sigsec'), wide = matchMedia('(min-width:1000px) and (min-height:560px)');
+  if (ss && M && !still) {
+    var steps = [].slice.call(ss.querySelectorAll('.sig li')), sig = ss.querySelector('.sig'), now = -1;
+    var pin = function () {
+      var on = wide.matches; ss.classList.toggle('pin', on); now = -1;
+      if (on) { // only hold it still when everything fits on the screen
+        var box = ss.querySelector('.wrap'), k = box.children, need = k[k.length - 1].getBoundingClientRect().bottom - k[0].getBoundingClientRect().top;
+        if (need > box.clientHeight - 16) { on = false; ss.classList.remove('pin'); }
+      }
+      steps.forEach(function (li) { li.classList.remove('done'); if (!on) li.classList.add('on'); else li.classList.remove('on'); });
+    };
+    if (wide.matches) pin();
+    var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { pin(); dispatchEvent(new Event('scroll')); }, 150); });
+    M.scroll(function (p) {
+      if (!ss.classList.contains('pin')) return;
+      sig.style.setProperty('--p', Math.min(1, p * steps.length / (steps.length - 1)).toFixed(4));
+      var k = Math.min(steps.length - 1, Math.floor(p * steps.length));
+      if (k === now) return;
+      now = k;
+      steps.forEach(function (li, i) { li.classList.toggle('on', i === k); li.classList.toggle('done', i < k); });
+      steps[k].querySelectorAll('.oee strong').forEach(function (el) { el.dataset.v = el.dataset.v || el.textContent; el.textContent = el.dataset.v; count(el); });
+    }, { target: ss, offset: ['start start', 'end end'] });
+  }
+  var parts = document.querySelectorAll('.sigsec:not(.pin) .sig li,.wbar,.scale .track,.ai12,.day');
   if (still || !('IntersectionObserver' in window)) parts.forEach(function (el) { el.classList.add('on'); });
   else {
     var io = new IntersectionObserver(function (es) {
