@@ -50,3 +50,8 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{DOCUMENT_ROOT}/$1.php -f
 RewriteRule ^(.+[^/])$ $1.php [L]
+
+# Send the brochure pages (SVG) compressed, about a third of their size
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE image/svg+xml
+</IfModule>
