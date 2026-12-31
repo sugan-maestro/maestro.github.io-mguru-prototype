@@ -11,7 +11,7 @@ $page = [
 ];
 require __DIR__ . '/includes/header.php';
 ?>
-<section class="hero slim"><div class="wrap"><div>
+<section class="hero slim"><div class="hside" aria-hidden="true"><img src="<?= url('assets/site/img/hero-machine.webp?v=bffd55b7') ?>" srcset="<?= url('assets/site/img/hero-machine-800.webp?v=d9f1729f') ?> 800w, <?= url('assets/site/img/hero-machine.webp?v=bffd55b7') ?> 1024w" sizes="54vw" width="1024" height="576" alt="" loading="lazy" style="object-position:50% 45%"></div><div class="wrap"><div>
 <h1>Placement help, stated plainly</h1>
 <p class="lead">We prepare you for entry-level jobs, introduce you to employers and refer you for interviews. We do not guarantee a job.</p>
 </div></div></section>

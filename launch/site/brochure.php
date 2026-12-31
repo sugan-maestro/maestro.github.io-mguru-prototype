@@ -11,7 +11,7 @@ $page = [
 ];
 require __DIR__ . '/includes/header.php';
 ?>
-<section class="hero slim"><div class="wrap"><div>
+<section class="hero slim"><div class="hside" aria-hidden="true"><img src="<?= url('assets/site/img/hero-robot.webp?v=71b87df1') ?>" srcset="<?= url('assets/site/img/hero-robot-800.webp?v=a9620583') ?> 800w, <?= url('assets/site/img/hero-robot.webp?v=71b87df1') ?> 1400w" sizes="54vw" width="1400" height="847" alt="" loading="lazy" style="object-position:50% 25%"></div><div class="wrap"><div>
 <h1>Course brochure</h1>
 <p class="lead">Two pages with the 12 weeks, the fee, the batch date and how to join. It is easy to print or to share with your family.</p>
 <div class="btns"><a class="btn btn-a" href="<?= url('assets/site/m-guru-brochure.pdf') ?>" download>Download the PDF</a><a class="btn btn-o" href="<?= url('assets/site/m-guru-brochure.pdf') ?>">Open it here</a></div>

@@ -11,7 +11,7 @@ $page = [
 ];
 require __DIR__ . '/includes/header.php';
 ?>
-<section class="hero slim"><div class="wrap"><div>
+<section class="hero slim"><div class="hside" aria-hidden="true"><img src="<?= url('assets/site/img/class-api.webp?v=93e55a9a') ?>" width="800" height="574" alt="" loading="lazy" style="object-position:50% 42%"></div><div class="wrap"><div>
 <h1>Full syllabus, day by day</h1>
 <p class="lead">There are 60 training days across 12 weeks. For each day you can see what the trainer teaches, what you do in the lab and what you hand in.</p>
 </div></div></section>

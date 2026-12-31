@@ -11,7 +11,7 @@ $page = [
 ];
 require __DIR__ . '/includes/header.php';
 ?>
-<section class="hero slim"><div class="wrap"><div>
+<section class="hero slim"><div class="hside" aria-hidden="true"><img src="<?= url('assets/site/img/hero-robot.webp?v=71b87df1') ?>" srcset="<?= url('assets/site/img/hero-robot-800.webp?v=a9620583') ?> 800w, <?= url('assets/site/img/hero-robot.webp?v=71b87df1') ?> 1400w" sizes="54vw" width="1400" height="847" alt="" loading="lazy" style="object-position:50% 22%"></div><div class="wrap"><div>
 <h1>Build a complete factory data system in 12 weeks</h1>
 <p class="lead">Factories are connecting their machines to track output, downtime, energy and quality. They need engineers who understand both the wiring and the software. This programme teaches the two together.</p>
 <p class="lead">Classes run <?= fact('DAYS') ?>, with 300 of the 480 hours in the lab. The fee is <?= fact('FEE') ?>, with up to <?= fact('DISCOUNT') ?> off.</p>

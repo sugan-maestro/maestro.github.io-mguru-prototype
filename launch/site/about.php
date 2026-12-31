@@ -11,7 +11,7 @@ $page = [
 ];
 require __DIR__ . '/includes/header.php';
 ?>
-<section class="hero slim"><div class="wrap"><div>
+<section class="hero slim"><div class="hside" aria-hidden="true"><img src="<?= url('assets/site/img/class-review.webp?v=acf2e1bc') ?>" srcset="<?= url('assets/site/img/class-review-800.webp?v=207f38b0') ?> 800w, <?= url('assets/site/img/class-review.webp?v=acf2e1bc') ?> 1280w" sizes="54vw" width="1280" height="853" alt="" loading="lazy" style="object-position:50% 30%"></div><div class="wrap"><div>
 <h1>Training from a team that connects factories</h1>
 <p class="lead">M-Guru is an initiative of Velava Foundation with Maestro Technology Services in Coimbatore. We started it to close the gap between what colleges teach and what industry needs.</p>
 </div></div></section>

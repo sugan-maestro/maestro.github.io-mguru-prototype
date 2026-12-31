@@ -11,7 +11,7 @@ $page = [
 ];
 require __DIR__ . '/includes/header.php';
 ?>
-<section class="hero slim"><div class="wrap"><div>
+<section class="hero slim"><div class="hside" aria-hidden="true"><img src="<?= url('assets/site/img/class-practice.webp?v=4e74fce3') ?>" width="800" height="800" alt="" loading="lazy" style="object-position:50% 62%"></div><div class="wrap"><div>
 <h1>A certificate you earn by building</h1>
 <p class="lead">You receive a Maestro course completion certificate when you meet the attendance, safety and practical requirements. Attending the classes alone is not enough.</p>
 </div></div></section>

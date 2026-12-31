@@ -13,7 +13,7 @@ $page = [
 ];
 require __DIR__ . '/includes/header.php';
 ?>
-<section class="hero slim"><div class="wrap"><div>
+<section class="hero slim"><div class="hside" aria-hidden="true"><img src="<?= url('assets/site/img/hero-assembly.webp?v=0fbb843f') ?>" srcset="<?= url('assets/site/img/hero-assembly-800.webp?v=cff19144') ?> 800w, <?= url('assets/site/img/hero-assembly.webp?v=0fbb843f') ?> 1500w" sizes="54vw" width="1500" height="844" alt="" loading="lazy" style="object-position:60% 38%"></div><div class="wrap"><div>
 <h1>Contact us</h1>
 <p class="lead">Calling or sending a WhatsApp message is the fastest way to reach our admissions team.</p>
 <div class="btns"><a class="btn btn-a" href="tel:<?= fact('TEL') ?>">Call <?= fact('PHONE') ?></a><a class="btn btn-o" href="<?= fact('WA') ?>">WhatsApp us</a></div>
