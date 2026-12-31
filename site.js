@@ -88,9 +88,9 @@
     }, { rootMargin: '0px 0px -8% 0px' });
     cards.forEach(function (el) { co.observe(el); });
     // Point at a step in the signal chain to play it again.
-    if (matchMedia('(hover:hover)').matches) document.querySelectorAll('.sig li').forEach(function (li) {
-      li.querySelector('.art').addEventListener('mouseenter', function () {
-        if (!li.classList.contains('on') || li.closest('.pin')) return;
+    if (matchMedia('(hover:hover)').matches) document.querySelectorAll('.flow li').forEach(function (li) {
+      li.addEventListener('mouseenter', function () {
+        if (!li.classList.contains('on')) return;
         li.classList.remove('on'); void li.offsetWidth; li.classList.add('on');
       });
     });
@@ -135,31 +135,18 @@
     var hw = document.querySelector('.hero .wrap'), ho = document.querySelector('.hero');
     if (hw && matchMedia('(min-width:1000px)').matches) M.scroll(M.animate(hw, { y: [0, 70] }, { ease: 'linear' }), { target: ho, offset: ['start start', 'end start'] });
   }
-  // Week panels. On large screens the section holds still and scrolling moves through the four stages,
-  // each panel giving its width to the next. Elsewhere the one you point at or tab to opens.
-  var xs = [].slice.call(document.querySelectorAll('.xpc')), xsec = document.querySelector('.xpsec'), xruler = document.querySelectorAll('.ruler li');
-  var big = matchMedia('(min-width:1000px) and (min-height:600px)');
-  function held() { return xsec && xsec.classList.contains('hold'); }
-  function openX(x) { xs.forEach(function (o) { o.classList.toggle('open', o === x); }); }
-  xs.forEach(function (x, i) {
-    x.addEventListener('pointerenter', function () { if (!held()) openX(x); });
-    x.addEventListener('focusin', function () {
-      if (!held()) { openX(x); return; }
-      if (!x.classList.contains('open')) window.scrollTo(0, xsec.offsetTop + (xsec.offsetHeight - innerHeight) * (i + 0.5) / xs.length);
-    });
-  });
-  if (xsec && M && !still) {
-    var hold = function () { xsec.classList.toggle('hold', big.matches); if (!big.matches) xs.forEach(function (x) { x.style.flexGrow = ''; }); };
-    hold(); big.addEventListener('change', hold);
-    M.scroll(function (p) {
-      if (!held()) return;
-      var raw = Math.min(xs.length - 1, Math.max(0, p * xs.length - 0.5)), b = Math.floor(raw), t = Math.min(1, Math.max(0, (raw - b - 0.28) / 0.44));
-      var f = b + t * t * (3 - 2 * t); // rest on each stage, glide between them
-      xs.forEach(function (x, i) { x.style.flexGrow = (1 + 1.9 * Math.max(0, 1 - Math.abs(i - f))).toFixed(3); });
-      openX(xs[Math.round(f)]);
-      var wk = Math.min(11, Math.floor(p * 12));
-      xruler.forEach(function (l, i) { l.classList.toggle('past', i <= wk); l.classList.toggle('now', i === wk); });
-    }, { target: xsec, offset: ['start start', 'end end'] });
+  // The 12 weeks: the stage in the middle of the screen is marked, and the large number rolls to match.
+  var stages = [].slice.call(document.querySelectorAll('.sr>li')), strip = document.querySelector('.wkroll');
+  if (strip && 'IntersectionObserver' in window) {
+    var mark = function (k) {
+      stages.forEach(function (li, i) { li.classList.toggle('now', i === k); });
+      strip.style.transform = 'translateY(' + -100 * k / stages.length + '%)';
+    };
+    mark(0);
+    var so2 = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) mark(stages.indexOf(e.target)); });
+    }, { rootMargin: '-46% 0px -53% 0px' });
+    stages.forEach(function (li) { so2.observe(li); });
   }
   if (M && !still) {
     // A line runs down the joining steps as you read them.
@@ -188,31 +175,12 @@
       M.scroll(function (p) { w.forEach(function (e, i) { e.classList.toggle('lt', i < p * w.length); }); }, { target: t, offset: ['start 0.85', 'end 0.5'] });
     });
   }
-  // The signal section holds still on large screens and each step takes over the big panel.
-  var ss = document.querySelector('.sigsec'), wide = matchMedia('(min-width:1000px) and (min-height:560px)');
-  if (ss && M && !still) {
-    var steps = [].slice.call(ss.querySelectorAll('.sig li')), sig = ss.querySelector('.sig'), now = -1;
-    var pin = function () {
-      var on = wide.matches; ss.classList.toggle('pin', on); now = -1;
-      if (on) { // only hold it still when everything fits on the screen
-        var box = ss.querySelector('.wrap'), k = box.children, need = k[k.length - 1].getBoundingClientRect().bottom - k[0].getBoundingClientRect().top;
-        if (need > box.clientHeight - 16) { on = false; ss.classList.remove('pin'); }
-      }
-      steps.forEach(function (li) { li.classList.remove('done'); if (!on) li.classList.add('on'); else li.classList.remove('on'); });
-    };
-    if (wide.matches) pin();
-    var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { pin(); dispatchEvent(new Event('scroll')); }, 150); });
-    M.scroll(function (p) {
-      if (!ss.classList.contains('pin')) return;
-      sig.style.setProperty('--p', Math.min(1, p * steps.length / (steps.length - 1)).toFixed(4));
-      var k = Math.min(steps.length - 1, Math.floor(p * steps.length));
-      if (k === now) return;
-      now = k;
-      steps.forEach(function (li, i) { li.classList.toggle('on', i === k); li.classList.toggle('done', i < k); });
-      steps[k].querySelectorAll('.oee strong').forEach(function (el) { el.dataset.v = el.dataset.v || el.textContent; el.textContent = el.dataset.v; count(el); });
-    }, { target: ss, offset: ['start start', 'end end'] });
-  }
-  var parts = document.querySelectorAll('.sigsec:not(.pin) .sig li,.wbar,.scale .track,.ai12,.day');
+  // The six signal panels rise into place with the scroll, each column a little behind the last.
+  if (M && !still && matchMedia('(min-width:700px)').matches) document.querySelectorAll('.flow li').forEach(function (li, i) {
+    var c = i % (innerWidth > 1160 ? 3 : 2);
+    M.scroll(M.animate(li, { y: [70 + c * 45, 0], opacity: [0.15, 1] }, { ease: 'linear' }), { target: li.parentNode, offset: [(i < 3 ? '0' : '0.4') + ' 1', (i < 3 ? '0.1' : '0.5') + ' 0.62'] });
+  });
+  var parts = document.querySelectorAll('.flow li,.wbar,.scale .track,.ai12,.day');
   if (still || !('IntersectionObserver' in window)) parts.forEach(function (el) { el.classList.add('on'); });
   else {
     var io = new IntersectionObserver(function (es) {
