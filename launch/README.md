@@ -9,6 +9,17 @@ Everything to upload is in `site/`. There are no passwords in it.
 2. **Email address:** confirm that applications should go to `info@mguru.org`. To change it, edit `mail_to` in the same file.
 3. **Meta Pixel:** the current site runs one on every page. It is left out here because the privacy wording does not mention it. If you still run Meta ads, decide this before launch. The security rule in `site/includes/site.php` also has to allow it.
 
+4. **Class questions:** a trainer should read the short questions and answers in the "Batches stay at 15 students" picture on the home page (`TALK` in `site/assets/site/site.js`), and the example values in "Follow one signal".
+
+## Moving it to the company repository as a branch
+
+1. Make a new branch from the main branch, for example `website-redesign`.
+2. Copy everything inside `site/` into the website folder of that branch, over the files there. Include `.htaccess` and `assets/site/.htaccess`, which are hidden files. Do not copy the `site` folder itself, and do not delete anything.
+3. Look at the list of changes before you commit. It should only show the files in `site/`. `mail-config.php` must not be in it.
+4. Open a pull request, test the branch on a test address as below, then merge.
+
+Any later edit made to the company website after 31 December 2026 needs a look first, so that this copy does not undo it.
+
 ## Upload to a test address first
 
 1. Copy everything inside `site/` to a test folder on the server. Include the two hidden files, `.htaccess` and `assets/site/.htaccess`.
