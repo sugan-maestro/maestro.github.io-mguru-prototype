@@ -12,11 +12,8 @@ $page = [
 ];
 require __DIR__ . '/includes/header.php';
 ?>
-<section class="hero slim miss"><div class="wrap"><div class="mtx"><h1>We could not find that page</h1>
-<p class="lead">The address may have changed. Go to the home page, or call us and we will help.</p>
-<div class="btns"><a class="btn btn-a" href="<?= url() ?>">Go to the home page</a><a class="btn btn-o" href="<?= url('courses') ?>">See the programme</a></div></div>
-<div class="hoop" hidden><canvas tabindex="0" role="img" aria-label="Basketball game. Use the arrow keys to aim and Enter to shoot."></canvas>
-<p class="hhelp">Or take a shot. Pull the ball down, aim along the dots and let go.</p>
-<div class="hbar"><p class="hleft">Shots left <b>5</b></p><p class="hsay" role="status">Make 3 of 5 to win.</p><p class="hmade">Made <b>0</b></p></div><button class="btn btn-o" type="button" hidden>Play again</button></div></div></section>
-<script src="<?= url('assets/site/miss.js?v=92f1e0d6') ?>" defer></script>
+<section class="miss"><canvas class="hoop" tabindex="0" role="img" aria-label="Basketball game. Use the arrow keys to aim and Enter to shoot." hidden></canvas>
+<div class="mtop"><h1>We could not find that page</h1><p class="hbar" hidden><span>Score <b class="hpts">0</b></span><span class="hlives" role="img" aria-label="3 balls left"><i></i><i></i><i></i></span><span>Best <b class="hbest">0</b></span></p></div>
+<div class="mend"><p class="hsay" role="status">The address may have changed.</p><a class="btn btn-a" href="<?= url() ?>">Go to the home page</a></div></section>
+<script src="<?= url('assets/site/miss.js?v=7b3da035') ?>" defer></script>
 <?php require __DIR__ . '/includes/footer.php';
