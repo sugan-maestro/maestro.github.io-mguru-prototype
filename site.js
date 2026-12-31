@@ -1,4 +1,9 @@
 (function () {
+  window.mguru = 1;
+  // Smooth wheel scrolling. Touch screens and reduced motion keep the normal scroll.
+  var calm = matchMedia('(prefers-reduced-motion:reduce)').matches, lenis = null;
+  if (window.Lenis && !calm) lenis = new Lenis({ autoRaf: true, lerp: 0.11 });
+  function goTo(el, now) { if (lenis) lenis.scrollTo(el, { offset: now ? -84 : 0, immediate: !!now, force: true }); else el.scrollIntoView(); }
   var burger = document.querySelector('.burger'), nav = document.querySelector('.nav'), dd = document.querySelector('.dd');
   function set(el, on) { el.setAttribute('aria-expanded', on); }
   burger.addEventListener('click', function () { var on = nav.classList.toggle('open'); set(burger, on); });
@@ -11,13 +16,20 @@
   });
   // The batch strip removes itself once the batch has started.
   var s = document.querySelector('.strip');
+  if (s) { // days left, counted in whole days in India
+    var left = Math.ceil((new Date(s.dataset.until + 'T00:00:00+05:30') - Date.now()) / 864e5), g = s.querySelector('.togo');
+    if (left > 0) { g.textContent = left === 1 ? '1 day to go' : left + ' days to go'; g.hidden = false; }
+  }
   if (s && new Date() >= new Date(s.dataset.until + 'T18:00:00+05:30')) s.remove();
   // Syllabus: open the week named in the address, and open or close all weeks.
   var weeks = [].slice.call(document.querySelectorAll('.week')), all = document.querySelector('.openall');
-  function openHash() { var w = location.hash && document.getElementById(location.hash.slice(1)); if (w && w.classList.contains('week')) { w.open = true; w.scrollIntoView(); } }
+  function openHash(now) { var w = location.hash && document.getElementById(location.hash.slice(1)); if (w && w.classList.contains('week')) { w.open = true; goTo(w, now === true); } }
   if (weeks.length) {
-    openHash(); addEventListener('hashchange', openHash);
-    document.querySelector('.wsel nav').addEventListener('click', function (e) { if (e.target.hash === location.hash) openHash(); });
+    openHash(true); addEventListener('hashchange', openHash);
+    document.querySelector('.wsel nav').addEventListener('click', function (e) {
+      if (!e.target.hash || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault(); if (e.target.hash !== location.hash) history.pushState(null, '', e.target.hash); openHash();
+    });
     all.hidden = false;
     all.addEventListener('click', function () { var on = !weeks.every(function (w) { return w.open; }); weeks.forEach(function (w) { w.open = on; }); });
     weeks.forEach(function (w) { w.addEventListener('toggle', function () { all.textContent = weeks.every(function (x) { return x.open; }) ? 'Close all weeks' : 'Open all weeks'; }); });
@@ -59,7 +71,26 @@
       if (p < 1) requestAnimationFrame(step);
     });
   }
-  var parts = document.querySelectorAll('.sig li,.stages,.wbar,.scale .track,.ai12,.day');
+  var cards = document.querySelectorAll('.card');
+  if (still || !('IntersectionObserver' in window)) cards.forEach(function (el) { el.classList.add('in'); });
+  else {
+    var co = new IntersectionObserver(function (es) {
+      var n = 0;
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        co.unobserve(e.target); e.target.style.setProperty('--d', 90 * n++ + 'ms'); e.target.classList.add('in');
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    cards.forEach(function (el) { co.observe(el); });
+    // Point at a step in the signal chain to play it again.
+    if (matchMedia('(hover:hover)').matches) document.querySelectorAll('.sig li').forEach(function (li) {
+      li.querySelector('.art').addEventListener('mouseenter', function () {
+        if (!li.classList.contains('on')) return;
+        li.classList.remove('on'); void li.offsetWidth; li.classList.add('on');
+      });
+    });
+  }
+  var parts = document.querySelectorAll('.sig li,.wbar,.scale .track,.ai12,.day');
   if (still || !('IntersectionObserver' in window)) parts.forEach(function (el) { el.classList.add('on'); });
   else {
     var io = new IntersectionObserver(function (es) {
