@@ -1,0 +1,52 @@
+# M-Guru website. Folders and files not named here keep working as before.
+ErrorDocument 404 /404.php
+RewriteEngine On
+
+# Never open these directly
+RewriteRule ^(includes|lib)(/|$) - [F,L]
+RewriteRule ^mail-config - [F,L]
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+RewriteRule \.(bak|old|orig|swp|sql|md)$ - [F,L]
+
+# One address for each page: https, no www, no .php, no slash at the end.
+# Only for the website's own pages, and only on the real domain.
+RewriteCond %{HTTP_HOST} ^(www\.)?mguru\.org$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s/+index(\.php)?[\s?] [NC]
+RewriteRule ^ https://mguru.org/ [R=301,L]
+
+RewriteCond %{HTTP_HOST} ^(www\.)?mguru\.org$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s/+(courses|admission|course-details|certification|brochure|placements|about|faq|contact|enroll|privacy-policy|terms)(\.php/?|/)[\s?] [NC]
+RewriteRule ^ https://mguru.org/%1 [R=301,L]
+
+RewriteCond %{HTTP_HOST} ^(www\.)?mguru\.org$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteCond %{THE_REQUEST} \s/+(thank-you(\.php)?|enroll/thank-you/)[\s?] [NC]
+RewriteRule ^ https://mguru.org/enroll/thank-you [R=301,L]
+
+RewriteCond %{HTTP_HOST} ^www\.mguru\.org$ [NC]
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^((courses|admission|course-details|certification|brochure|placements|about|faq|contact|enroll|privacy-policy|terms|enroll/thank-you)?)$ https://mguru.org/$1 [R=301,L]
+
+RewriteCond %{HTTP_HOST} ^mguru\.org$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} =http
+RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+RewriteRule ^((courses|admission|course-details|certification|brochure|placements|about|faq|contact|enroll|privacy-policy|terms|enroll/thank-you)?)$ https://mguru.org/$1 [R=301,L]
+
+# The old brochure has the old date and phone number, and the old form address is not used now
+RewriteCond %{HTTP_HOST} ^(www\.)?mguru\.org$ [NC]
+RewriteRule ^assets/docs/mguru-IIoT-Brochure\.pdf$ https://mguru.org/assets/site/m-guru-brochure.pdf [R=301,L]
+RewriteCond %{HTTP_HOST} ^(www\.)?mguru\.org$ [NC]
+RewriteRule ^mail(\.php)?$ https://mguru.org/contact [R=303,L]
+
+# Pages without .php in the address
+RewriteRule ^enroll/thank-you$ thank-you.php [L]
+RewriteRule ^(courses|admission|course-details|certification|brochure|placements|about|faq|contact|enroll|privacy-policy|terms)$ $1.php [L]
+
+# Older parts of the server that also use addresses without .php
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{DOCUMENT_ROOT}/$1.php -f
+RewriteRule ^(.+[^/])$ $1.php [L]
